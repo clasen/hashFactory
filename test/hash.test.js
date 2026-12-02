@@ -1,4 +1,5 @@
-const { expect } = require('chai');
+const assert = require('node:assert');
+const { describe, it } = require('node:test');
 const path = require('path');
 
 // Import the hash function from the main file
@@ -11,8 +12,8 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory();
       const result = hash('test string');
       
-      expect(result).to.be.a('string');
-      expect(result).to.match(/^\d+$/); // Should be only digits
+      assert.strictEqual(typeof result, 'string');
+      assert.match(result, /^\d+$/); // Should be only digits
     });
     
     it('should generate consistent hashes for the same input', function() {
@@ -20,7 +21,7 @@ describe('Hash Factory Tests', function() {
       const result1 = hash('hello world');
       const result2 = hash('hello world');
       
-      expect(result1).to.equal(result2);
+      assert.strictEqual(result1, result2);
     });
     
     it('should generate different hashes for different inputs', function() {
@@ -28,7 +29,7 @@ describe('Hash Factory Tests', function() {
       const result1 = hash('hello world');
       const result2 = hash('hello universe');
       
-      expect(result1).to.not.equal(result2);
+      assert.notStrictEqual(result1, result2);
     });
   });
   
@@ -37,8 +38,8 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory({ alpha: true });
       const result = hash('test string');
       
-      expect(result).to.be.a('string');
-      expect(result).to.match(/^[a-z0-9]+$/i); // Should be alphanumeric
+      assert.strictEqual(typeof result, 'string');
+      assert.match(result, /^[a-z0-9]+$/i); // Should be alphanumeric
     });
   });
   
@@ -47,8 +48,8 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory({ words: true, wcount: 2, wlen: 3 });
       const result = hash('Hello World');
       
-      expect(result).to.include('hel');
-      expect(result).to.include('wor');
+      assert.ok(result.includes('hel'));
+      assert.ok(result.includes('wor'));
     });
     
     it('should honor word count limit', function() {
@@ -57,8 +58,8 @@ describe('Hash Factory Tests', function() {
       const wordParts = result.split('_');
       
       // Should have the word "hello" plus the hash
-      expect(wordParts.length).to.equal(2);
-      expect(wordParts[0]).to.equal('hello');
+      assert.strictEqual(wordParts.length, 2);
+      assert.strictEqual(wordParts[0], 'hello');
     });
     
     it('should honor word length limit', function() {
@@ -66,8 +67,8 @@ describe('Hash Factory Tests', function() {
       const result = hash('Hello World');
       const wordParts = result.split('_');
       
-      expect(wordParts[0]).to.equal('he');
-      expect(wordParts[1]).to.equal('wo');
+      assert.strictEqual(wordParts[0], 'he');
+      assert.strictEqual(wordParts[1], 'wo');
     });
   });
   
@@ -76,8 +77,8 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory({ words: true, delimiter: '-' });
       const result = hash('Hello World');
       
-      expect(result).to.include('-');
-      expect(result).to.not.include('_');
+      assert.ok(result.includes('-'));
+      assert.ok(!result.includes('_'));
     });
   });
   
@@ -86,7 +87,7 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory({ words: true, maxlen: 15 });
       const result = hash('A very long string that should be truncated');
       
-      expect(result.length).to.be.at.most(15);
+      assert.ok(result.length <= 15);
     });
   });
   
@@ -95,16 +96,16 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory({ words: true, maxlen: 20, padding: 'x' });
       const result = hash('Short');
       
-      expect(result.length).to.equal(20);
-      expect(result).to.include('x');
+      assert.strictEqual(result.length, 20);
+      assert.ok(result.includes('x'));
     });
     
     it('should use delimiter when padding=true', function() {
       const hash = hashFactory({ words: true, maxlen: 20, padding: true });
       const result = hash('Short');
       
-      expect(result.length).to.equal(20);
-      expect(result.endsWith('_'.repeat(20 - result.replace(/_+$/, '').length - 1))).to.be.true;
+      assert.strictEqual(result.length, 20);
+      assert.strictEqual(result.endsWith('_'.repeat(20 - result.replace(/_+$/, '').length - 1)), true);
     });
   });
   
@@ -113,15 +114,15 @@ describe('Hash Factory Tests', function() {
       const hash = hashFactory();
       const result = hash('');
       
-      expect(result).to.be.a('string');
+      assert.strictEqual(typeof result, 'string');
     });
     
     it('should handle unicode characters', function() {
       const hash = hashFactory({ words: true });
       const result = hash('Héllò Wórld');
       
-      expect(result).to.include('hello');
-      expect(result).to.include('world');
+      assert.ok(result.includes('hello'));
+      assert.ok(result.includes('world'));
     });
   });
   
@@ -131,13 +132,13 @@ describe('Hash Factory Tests', function() {
       const result = hash('test string');
       
       const parts = result.split('_');
-      expect(parts.length).to.equal(2);
+      assert.strictEqual(parts.length, 2);
       
       // First part should be a timestamp (numeric)
-      expect(parts[0]).to.match(/^\d+$/);
+      assert.match(parts[0], /^\d+$/);
       
       // Second part should be the hash
-      expect(parts[1]).to.match(/^\d+$/);
+      assert.match(parts[1], /^\d+$/);
     });
     
     it('should convert timestamp to base36 when now=true and alpha=true', function() {
@@ -145,13 +146,13 @@ describe('Hash Factory Tests', function() {
       const result = hash('test string');
       
       const parts = result.split('_');
-      expect(parts.length).to.equal(2);
+      assert.strictEqual(parts.length, 2);
       
       // First part should be a timestamp in base36 (alphanumeric)
-      expect(parts[0]).to.match(/^[a-z0-9]+$/i);
+      assert.match(parts[0], /^[a-z0-9]+$/i);
       
       // Second part should be the hash in base36
-      expect(parts[1]).to.match(/^[a-z0-9]+$/i);
+      assert.match(parts[1], /^[a-z0-9]+$/i);
     });
     
     it('should maintain chronological sorting when now=true', function() {
@@ -171,7 +172,7 @@ describe('Hash Factory Tests', function() {
       const timestamp1 = parseInt(result1.split('_')[0]);
       const timestamp2 = parseInt(result2.split('_')[0]);
       
-      expect(timestamp2).to.be.greaterThan(timestamp1);
+      assert.ok(timestamp2 > timestamp1);
     });
     
     it('should work with words option', function() {
@@ -179,23 +180,23 @@ describe('Hash Factory Tests', function() {
       const result = hash('Hello World');
       
       const parts = result.split('_');
-      expect(parts.length).to.equal(3);
+      assert.strictEqual(parts.length, 3);
       
       // First part should be a timestamp
-      expect(parts[0]).to.match(/^\d+$/);
+      assert.match(parts[0], /^\d+$/);
       
       // Middle parts should be words
-      expect(parts[1]).to.equal('hello');
+      assert.strictEqual(parts[1], 'hello');
       
       // Last part should be hash
-      expect(parts[2]).to.match(/^\d+$/);
+      assert.match(parts[2], /^\d+$/);
     });
     
     it('should respect maxlen when now=true', function() {
       const hash = hashFactory({ now: true, maxlen: 25 });
       const result = hash('test string');
       
-      expect(result.length).to.be.at.most(25);
+      assert.ok(result.length <= 25);
     });
   });
 }); 

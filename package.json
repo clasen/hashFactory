@@ -6,7 +6,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "mocha",
+    "test": "node --test",
     "demo": "node demo/cases.js"
   },
   "author": "Martin Clasen",
@@ -37,9 +37,5 @@
     "url": "https://github.com/clasen/hashFactory/issues"
   },
   "homepage": "https://github.com/clasen/hashFactory#readme",
-  "devDependencies": {
-    "chai": "^6.2.2",
-    "mocha": "^11.7.6"
-  },
   "packageManager": "pnpm@11.9.0"
 }
